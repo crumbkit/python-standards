@@ -54,16 +54,38 @@ that carry it out, each of which exists).
    index = "standards/python-standards.toml"
    ```
 
-4. Write the index from a checkout of crumbkit/trew at the release whose
-   compliance workflow the repository's CI calls, because each release
-   reads the index format its own `scripts/write-index` writes. Name the
-   crumbkit/standards commit the repository's other indexes name, so the
-   report has one standards commit, and the python-standards commit that
-   the map's `standards.commit` names:
+4. Write the index with `scripts/write-index` from a checkout of
+   crumbkit/trew at the release whose compliance workflow the repository's
+   CI calls, because each release reads the index format its own
+   `scripts/write-index` writes. The script takes two commits:
+
+   - `python-standards=` takes the python-standards commit that the map's
+     `standards.commit` names.
+   - `standards=` takes a crumbkit/standards commit. A repository that
+     already commits other indexes in `standards/`, such as that of
+     rust-standards, uses the `groups_commit` those indexes name, so the
+     report has one standards commit. This command prints it:
+
+     ```sh
+     grep groups_commit <repository>/standards/*.toml
+     ```
+
+     A repository whose first standard is python-standards has no other
+     index, so it uses the newest commit of crumbkit/standards' `main`.
+     This command prints that commit before `refs/heads/main`:
+
+     ```sh
+     git ls-remote https://github.com/crumbkit/standards refs/heads/main
+     ```
+
+   Run these commands in the trew checkout. `<repository>` is the path of
+   the adopting repository. `mkdir -p` creates `standards/` when the
+   repository has no such folder:
 
    ```sh
-   scripts/write-index standards=<crumbkit/standards commit> \
-     python-standards=<python-standards commit> >/tmp/index.toml &&
+   mkdir -p <repository>/standards &&
+     scripts/write-index standards=<crumbkit/standards commit> \
+       python-standards=<python-standards commit> >/tmp/index.toml &&
      mv /tmp/index.toml <repository>/standards/python-standards.toml
    ```
 
