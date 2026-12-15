@@ -1,0 +1,9 @@
+# Where a project that adopts this standard pins its Python release, as
+# PY-1 states it. trew's write-index copies this file into the index it
+# writes, and trew judges the pin against the project's files.
+
+[[pin]]
+rule = "PY-1"
+file = ".python-version"
+line = "first"
+release = "x.y.z"

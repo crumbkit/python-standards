@@ -1,0 +1,33 @@
+# python-standards' own Python: tests/test_template.py, which runs
+# templates/ci.yml's steps on tests/fixture. It follows templates/pyproject.toml,
+# with PyYAML to read the workflow files.
+
+[project]
+name = "python-standards"
+version = "0"
+requires-python = ">=3.15"
+
+[dependency-groups]
+dev = [
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "pyyaml==6.0.5",
+  "ruff==0.17.7",
+  "types-pyyaml==6.0.12.20261206",
+]
+
+[tool.uv]
+package = false
+
+# tests/fixture is a project of its own, which the tests check with its own
+# settings.
+[tool.ruff]
+extend-exclude = ["tests/fixture"]
+
+[tool.mypy]
+files = ["tests/test_template.py"]
+check_untyped_defs = true
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+norecursedirs = ["fixture"]

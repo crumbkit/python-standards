@@ -1,0 +1,35 @@
+# python-standards' settings for PY-2 to PY-5. Copy this file to the
+# project's root once, then set `name`, the scripts in `extend-include` and
+# the files in `[tool.mypy] files`. `uv lock` writes uv.lock from it, and
+# Dependabot's `uv` ecosystem moves the pins.
+
+[project]
+name = "example"
+version = "0"
+requires-python = ">=3.15"
+
+# PY-2: the checking tools, each at an exact version. A third-party package
+# the project's Python imports joins this group, or the project's
+# `dependencies`, also at an exact version.
+[dependency-groups]
+dev = [
+  "mypy==2.4.1",
+  "pytest==9.2.0",
+  "ruff==0.17.7",
+]
+
+# The project is a set of scripts and tests, which uv does not build or
+# install as a package.
+[tool.uv]
+package = false
+
+# PY-3 and PY-4 use ruff's default rules and format. Each Python script
+# without a .py suffix is named here, because ruff skips it otherwise.
+[tool.ruff]
+extend-include = ["bin/example"]
+
+# PY-5. `files` names the project's Python, including each script without a
+# .py suffix, so a bare `mypy` checks all of it.
+[tool.mypy]
+files = ["bin/example", "tests"]
+check_untyped_defs = true
