@@ -42,11 +42,23 @@ that carry it out, each of which exists).
 ## Adopting
 
 1. Copy [templates/pyproject.toml](templates/pyproject.toml) to the
-   repository's root, name its scripts and files, write `.python-version`,
-   and run `uv lock`.
-2. Copy the `python` job of [templates/ci.yml](templates/ci.yml) into the
-   repository's CI.
-3. Write `python-standards.toml` and add it to `standards.toml`:
+   repository's root. In the copy, set `name` to the repository's name, set
+   `[tool.ruff] extend-include` to the repository's Python scripts that
+   have no `.py` suffix (or to `[]` when it has none), and set
+   `[tool.mypy] files` to all of the repository's Python files and
+   folders, including those scripts. Write the Python release the
+   repository uses to `.python-version`, then run `uv lock` in the
+   repository's root.
+2. Copy [templates/ci.yml](templates/ci.yml) to
+   `.github/workflows/python.yml`. A repository that already has a
+   workflow may instead copy the template's `python` job into that
+   workflow. If that workflow already has a `python` job, change the job to
+   match the template's.
+3. Write `python-standards.toml` at the repository's root. It is the
+   adoption map that [Tables](#tables) and the sections after it describe,
+   and the person adopting the standard writes it; step 4 writes only the
+   index. Then name the map in `standards.toml` with this `[[adopt]]`
+   entry:
 
    ```toml
    [[adopt]]
@@ -54,32 +66,37 @@ that carry it out, each of which exists).
    index = "standards/python-standards.toml"
    ```
 
-   A repository whose first standard is python-standards has no
-   `standards.toml` yet, so it starts one with the three top-level keys
-   that [trew's docs/standards-toml.md](https://github.com/crumbkit/trew/blob/v0.4.0/docs/standards-toml.md)
-   describes, which trew v0.4.0 reads as `trew/standards/v1`:
+   - A repository that already has a `standards.toml` adds the entry to
+     it.
+   - A repository whose first standard is python-standards has no
+     `standards.toml` yet. It creates `standards.toml` at its root with
+     these three settings, which
+     [trew's docs/standards-toml.md](https://github.com/crumbkit/trew/blob/v0.4.0/docs/standards-toml.md)
+     describes and trew v0.4.0 reads as `trew/standards/v1`, followed by
+     the `[[adopt]]` entry above, so the file holds the entry once. It
+     sets `repository` to its own name:
 
-   ```toml
-   schema = "trew/standards/v1"       # the format of standards.toml that trew v0.4.0 reads
-   repository = "acme/widgets"        # the repository's name on the compliance page
-   set = "crumbkit/standards"         # the standards set the compliance page compares against
-
-   [[adopt]]
-   file = "python-standards.toml"
-   index = "standards/python-standards.toml"
-   ```
+     ```toml
+     schema = "trew/standards/v1"       # the format of standards.toml that trew v0.4.0 reads
+     repository = "acme/widgets"        # the repository's name on the compliance page
+     set = "crumbkit/standards"         # the standards set the compliance page compares against
+     ```
 
 4. Write the index with `scripts/write-index` from a checkout of
    crumbkit/trew at the release whose compliance workflow the repository's
    CI calls, because each release reads the index format its own
-   `scripts/write-index` writes. The script takes two commits:
+   `scripts/write-index` writes. Before you run the commands below,
+   replace `<repository>` with the path of the adopting repository and
+   each commit placeholder with the commit it names. The script takes two
+   commits:
 
    - `python-standards=` takes the python-standards commit that the map's
      `standards.commit` names.
    - `standards=` takes a crumbkit/standards commit. A repository that
      already commits other indexes in `standards/`, such as that of
      rust-standards, uses the `groups_commit` those indexes name, so the
-     report has one standards commit. This command prints it:
+     report has one standards commit. This command prints the
+     `groups_commit` lines; use the commit they name:
 
      ```sh
      grep '^groups_commit' <repository>/standards/*.toml
@@ -93,9 +110,8 @@ that carry it out, each of which exists).
      git ls-remote https://github.com/crumbkit/standards refs/heads/main
      ```
 
-   Run these commands in the trew checkout. `<repository>` is the path of
-   the adopting repository. `mkdir -p` creates `standards/` when the
-   repository has no such folder:
+   Run these commands in the trew checkout. `mkdir -p` creates
+   `standards/` when the repository has no such folder:
 
    ```sh
    mkdir -p <repository>/standards &&
