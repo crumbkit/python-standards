@@ -42,8 +42,9 @@ jobs:
 
   # tests/pins.sh checks profiles/pins.toml, the PY-1 pin that trew reads,
   # with rust-standards' bin/pins at the pinned commit, so this repository
-  # keeps no copy of the script. The runner's python3 reads TOML with
-  # tomllib.
+  # keeps no copy of the script. bin/pins runs on the Python release
+  # .python-version names; tests/test_ci_python.py fails when a job that
+  # runs Python does not install that release first.
   pins:
     runs-on: ubuntu-24.04
     timeout-minutes: 5
@@ -59,6 +60,9 @@ jobs:
           ref: b065401325c2704a6ea40343e86376a1dbab2d6d
           path: .rust-standards
           persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
       - name: pins
         run: sh tests/pins.sh .rust-standards/bin/pins
 

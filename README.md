@@ -28,6 +28,8 @@ templates/
 tests/
 ├── fixture/               a project that meets every rule
 ├── test_template.py       runs templates/ci.yml's steps on the fixture, and on copies that break a rule
+├── test_ci_python.py      checks that each CI job that runs Python installs the release .python-version names
+├── test_python_files.py   checks that mypy names the folders holding this repository's Python
 ├── pins.sh                checks profiles/pins.toml with rust-standards' bin/pins
 └── pins.expected          the pins this repository's pins.toml names
 .github/workflows/ci.yml   this repository's CI
@@ -43,7 +45,8 @@ tests/
 - [profiles/pins.toml](profiles/pins.toml) says where a project pins its
   Python release. trew copies it into each index and judges the pin against
   the project's files. CI checks the file with rust-standards' `bin/pins`
-  at a pinned commit, so this repository keeps no copy of that script.
+  at a pinned commit, so this repository keeps no copy of that script. The
+  `pins` job runs it on the Python release `.python-version` names.
 - CI runs [templates/ci.yml](templates/ci.yml)'s job on this repository,
   and `tests/test_template.py` runs the job's steps on
   [tests/fixture](tests/fixture).

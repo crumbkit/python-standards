@@ -1,6 +1,6 @@
-# python-standards' own Python: tests/test_template.py, which runs
-# templates/ci.yml's steps on tests/fixture. It follows templates/pyproject.toml,
-# with PyYAML to read the workflow files.
+# python-standards' own Python: the tests folder, whose tests/test_template.py
+# runs templates/ci.yml's steps on tests/fixture. It follows
+# templates/pyproject.toml, with PyYAML to read the workflow files.
 
 [project]
 name = "python-standards"
@@ -24,8 +24,12 @@ package = false
 [tool.ruff]
 extend-exclude = ["tests/fixture"]
 
+# The tests folder, without tests/fixture. tests/test_python_files.py fails
+# when a tracked .py file lies outside every folder named here, or when the
+# fixture is not excluded.
 [tool.mypy]
-files = ["tests/test_template.py"]
+files = ["tests"]
+exclude = "^tests/fixture/"
 check_untyped_defs = true
 
 [tool.pytest.ini_options]
