@@ -54,6 +54,21 @@ that carry it out, each of which exists).
    index = "standards/python-standards.toml"
    ```
 
+   A repository whose first standard is python-standards has no
+   `standards.toml` yet, so it starts one with the three top-level keys
+   that [trew's docs/standards-toml.md](https://github.com/crumbkit/trew/blob/v0.4.0/docs/standards-toml.md)
+   describes, which trew v0.4.0 reads as `trew/standards/v1`:
+
+   ```toml
+   schema = "trew/standards/v1"       # the format of standards.toml that trew v0.4.0 reads
+   repository = "acme/widgets"        # the repository's name on the compliance page
+   set = "crumbkit/standards"         # the standards set the compliance page compares against
+
+   [[adopt]]
+   file = "python-standards.toml"
+   index = "standards/python-standards.toml"
+   ```
+
 4. Write the index with `scripts/write-index` from a checkout of
    crumbkit/trew at the release whose compliance workflow the repository's
    CI calls, because each release reads the index format its own
@@ -84,10 +99,18 @@ that carry it out, each of which exists).
 
    ```sh
    mkdir -p <repository>/standards &&
+     index=$(mktemp <repository>/standards/index.XXXXXX) &&
      scripts/write-index standards=<crumbkit/standards commit> \
-       python-standards=<python-standards commit> >/tmp/index.toml &&
-     mv /tmp/index.toml <repository>/standards/python-standards.toml
+       python-standards=<python-standards commit> >"$index" &&
+     mv "$index" <repository>/standards/python-standards.toml
    ```
+
+   The script writes to a new file in `standards/` first. `mktemp` gives
+   that file a name no other run uses, so two runs at the same time never
+   share it. `mv` replaces the index only if the script succeeds, so a
+   failed run cannot replace the index with incomplete output. A failed
+   run leaves the new file in `standards/`; delete it before you run the
+   command again.
 
    For a repository whose CI calls trew v0.4.0, run the script at commit
    `cd60456f7be7be10003c1bc1c2ecb1e9f4304a57`, which writes
