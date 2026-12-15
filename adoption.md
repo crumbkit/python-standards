@@ -67,7 +67,7 @@ that carry it out, each of which exists).
      report has one standards commit. This command prints it:
 
      ```sh
-     grep groups_commit <repository>/standards/*.toml
+     grep '^groups_commit' <repository>/standards/*.toml
      ```
 
      A repository whose first standard is python-standards has no other
