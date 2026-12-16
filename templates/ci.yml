@@ -1,0 +1,60 @@
+# python-standards' pull-request job (PY-1 to PY-6). Copy it to
+# .github/workflows/python.yml, or copy the `python` job into an existing
+# workflow. It installs the release .python-version names, then runs every
+# check through `uv run --frozen`, which uses uv.lock as it stands and fails
+# when uv.lock does not match pyproject.toml. Dependabot moves the action
+# pins and the uv version.
+name: python
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# The job grants only the permissions it needs.
+permissions: {}
+
+# A new push cancels the run for the previous push, because the newer run
+# checks the same changes and more.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # actions/checkout reads the repository.
+    env:
+      # uv uses the Python that setup-python installs and never downloads
+      # another.
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # PY-1: the release .python-version names.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      # PY-2: uv.lock matches pyproject.toml.
+      - name: lock
+        run: uv lock --check
+      # PY-3
+      - name: lint
+        run: uv run --frozen ruff check
+      # PY-4
+      - name: format
+        run: uv run --frozen ruff format --check
+      # PY-5
+      - name: types
+        run: uv run --frozen mypy
+      # PY-6
+      - name: tests
+        run: uv run --frozen pytest

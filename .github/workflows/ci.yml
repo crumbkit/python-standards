@@ -1,0 +1,119 @@
+# Checks that every rule in profiles/*.md names a concern group from
+# crumbkit/standards' shared list, checks profiles/pins.toml, and runs
+# templates/ci.yml's job on this repository, whose tests run the template's
+# steps on tests/fixture.
+name: CI
+
+on:
+  pull_request:
+  push:
+    branches: [main]
+  workflow_dispatch:
+
+# Each job grants only the permissions it needs.
+permissions: {}
+
+# A new push cancels the run for the previous push, because the newer run
+# checks the same changes and more.
+concurrency:
+  group: ${{ github.workflow }}-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  rule-groups:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # actions/checkout reads both repositories.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # The pin names the commit of crumbkit/standards whose groups.toml and
+      # bin/rule-groups this standard follows. To use a new group, add it
+      # there first, then move this pin.
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: crumbkit/standards
+          ref: 6d822f58355cab131b73bda9e203ab07e2214675
+          path: .standards
+          persist-credentials: false
+      - run: sh .standards/bin/rule-groups .
+
+  # tests/pins.sh checks profiles/pins.toml, the PY-1 pin that trew reads,
+  # with rust-standards' bin/pins at the pinned commit, so this repository
+  # keeps no copy of the script. bin/pins runs on the Python release
+  # .python-version names; tests/test_ci_python.py fails when a job that
+  # runs Python does not install that release first.
+  pins:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 5
+    permissions:
+      contents: read # actions/checkout reads both repositories.
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          repository: crumbkit/rust-standards
+          ref: b065401325c2704a6ea40343e86376a1dbab2d6d
+          path: .rust-standards
+          persist-credentials: false
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - name: pins
+        run: sh tests/pins.sh .rust-standards/bin/pins
+
+  # templates/ci.yml's job, unchanged; tests/test_template.py fails when the
+  # two differ.
+  python:
+    runs-on: ubuntu-24.04
+    timeout-minutes: 10
+    permissions:
+      contents: read # actions/checkout reads the repository.
+    env:
+      # uv uses the Python that setup-python installs and never downloads
+      # another.
+      UV_PYTHON_DOWNLOADS: never
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      # PY-1: the release .python-version names.
+      - uses: actions/setup-python@6d4fd22b20465ccc0f7354476588e8df7c9ca0e0 # v7.1.0
+        with:
+          python-version-file: .python-version
+      - uses: astral-sh/setup-uv@36300bab3f61b84e19f32b6bd26b7897f3c7e951 # v10.4.2
+        with:
+          version: "0.13.15"
+          enable-cache: false
+      # PY-2: uv.lock matches pyproject.toml.
+      - name: lock
+        run: uv lock --check
+      # PY-3
+      - name: lint
+        run: uv run --frozen ruff check
+      # PY-4
+      - name: format
+        run: uv run --frozen ruff format --check
+      # PY-5
+      - name: types
+        run: uv run --frozen mypy
+      # PY-6
+      - name: tests
+        run: uv run --frozen pytest
+
+  # trew's judgement of standards.toml, whose one rule, REPO-1, holds each
+  # AGENTS.md to at most 200 words (repo-standards.toml). The reusable
+  # workflow runs `trew validate` and `trew report --gate`, which fails when
+  # a rule is failing or not_readable, and uploads nothing. It runs on each
+  # pull request.
+  standards:
+    if: github.event_name == 'pull_request'
+    permissions:
+      contents: read # The reusable workflow's actions/checkout reads the repository.
+    uses: crumbkit/trew/.github/workflows/compliance.yml@cd60456f7be7be10003c1bc1c2ecb1e9f4304a57 # v0.4.0
+    with:
+      gate: true
