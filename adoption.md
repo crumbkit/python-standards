@@ -71,16 +71,22 @@ that carry it out, each of which exists).
    - A repository whose first standard is python-standards has no
      `standards.toml` yet. It creates `standards.toml` at its root with
      these three settings, which
-     [trew's docs/standards-toml.md](https://github.com/crumbkit/trew/blob/v0.4.0/docs/standards-toml.md)
-     describes and trew v0.4.0 reads as `trew/standards/v1`, followed by
-     the `[[adopt]]` entry above, so the file holds the entry once. It
-     sets `repository` to its own name:
+     [trew v0.9.0's docs/standards-toml.md](https://github.com/crumbkit/trew/blob/v0.9.0/docs/standards-toml.md)
+     describes, followed by the `[[adopt]]` entry above, so the file
+     holds the entry once. trew v0.9.0 reads it as `trew/standards/v3`,
+     whose JSON Schema is
+     [schemas/trew-standards-v3.schema.json](https://github.com/crumbkit/trew/blob/v0.9.0/schemas/trew-standards-v3.schema.json).
+     It sets `repository` to its own name:
 
      ```toml
-     schema = "trew/standards/v1"       # the format of standards.toml that trew v0.4.0 reads
+     schema = "trew/standards/v3"       # the format of standards.toml that trew v0.9.0 reads
      repository = "acme/widgets"        # the repository's name on the compliance page
      set = "crumbkit/standards"         # the standards set the compliance page compares against
      ```
+
+     A repository whose CI calls an older trew release writes the schema
+     that release's docs/standards-toml.md names instead, such as
+     `trew/standards/v1` for trew v0.4.0.
 
 4. Write the index with `scripts/write-index` from a checkout of
    crumbkit/trew at the release whose compliance workflow the repository's
