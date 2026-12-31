@@ -17,6 +17,7 @@ beside its language's standard when it holds Python that people maintain.
 
 ```text
 README.md                  what the standard is, this index and how it is checked
+DOCS.md                    the index of the docs, which AGENTS.md links
 AGENTS.md                  rules for editing this repository
 adoption.md                the python-standards.toml format, and how to write the index trew reads
 profiles/
@@ -33,6 +34,7 @@ tests/
 ├── pins.sh                checks profiles/pins.toml with rust-standards' bin/pins
 └── pins.expected          the pins this repository's pins.toml names
 .github/workflows/ci.yml   this repository's CI
+.github/dependabot.yml     the weekly pull requests that move this repository's pins
 ```
 
 ## How the rules are checked
