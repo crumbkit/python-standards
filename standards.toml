@@ -25,9 +25,9 @@ index = "standards/repo-standards.toml"
 # it checked every Dependabot security-update pull request merged in the
 # year before 2026-12-31, with the time its release was published and the
 # time it merged, and it fails any that merged less than 24 hours after
-# its release. python-standards had merged none, because it had no
-# Dependabot file. The review stays in date for 365 days, and its renewal
-# lists the merges of the year since.
+# its release. python-standards had merged none: GitHub listed no merged
+# Dependabot pull request for it. The review stays in date for 365 days,
+# and its renewal lists the merges of the year since.
 [[review]]
 rule = "repo-standards/REPO-5"
 by = "the review report of the pull request that bound REPO-5 to REPO-9"
